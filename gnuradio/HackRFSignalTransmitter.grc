@@ -1,0 +1,525 @@
+options:
+  parameters:
+    author: marcus
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: HackRFSignalTransmitter
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: HackRFSignalTransmitter
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 12.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: ampOn
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Built-in Amplifier (on/off)
+    label0: 'Off'
+    label1: 'On'
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1, 2]'
+    orient: Qt.QVBoxLayout
+    type: int
+    value: '0'
+    widget: combo_box
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 12.0]
+    rotation: 0
+    state: true
+- name: freq
+  id: variable
+  parameters:
+    comment: ''
+    value: freq_MHz*1e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 76.0]
+    rotation: 0
+    state: enabled
+- name: freq_MHz
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Frequency [MHz]
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '1565'
+    step: '0.5'
+    stop: '1585'
+    value: '1575.42'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 12.0]
+    rotation: 0
+    state: true
+- name: gain_IF
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Gain - IF [dB]
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '2'
+    stop: '32'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [648, 12.0]
+    rotation: 0
+    state: true
+- name: gain_VGA
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: Gain - VGA [dB]
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '2'
+    stop: '64'
+    value: '16'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 12.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: 10e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 12.0]
+    rotation: 0
+    state: enabled
+- name: analog_sig_source_x_0
+  id: analog_sig_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: '1'
+    comment: ''
+    freq: '1000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    offset: '0'
+    phase: '0'
+    samp_rate: samp_rate
+    showports: 'False'
+    type: complex
+    waveform: analog.GR_TRI_WAVE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 444.0]
+    rotation: 0
+    state: disabled
+- name: analog_sig_source_x_0_0
+  id: analog_sig_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: '1'
+    comment: ''
+    freq: freq
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    offset: '0'
+    phase: '0'
+    samp_rate: samp_rate
+    showports: 'False'
+    type: complex
+    waveform: analog.GR_CONST_WAVE
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [72, 256.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\
+      \  # Single-Tone Complex Sine Generator\n\n    def __init__(self):\n       \
+      \ gr.sync_block.__init__(\n            self,\n            name='Single Tone\
+      \ Generator',\n            in_sig=[],\n            out_sig=[np.complex64]\n\
+      \        )\n\n        self.fs = 2e6      # Sample rate (Hz)\n        self.fc\
+      \ = 1e3          # Tone frequency (Hz)\n        self.amplitude = 1.0\n\n   \
+      \     self.t_sample = 0      # Global sample counter\n\n    def work(self, input_items,\
+      \ output_items):\n        out = output_items[0]\n        N = len(out)\n    \
+      \    t = (np.arange(N) + self.t_sample) / self.fs\n\n        # Phase of the\
+      \ complex tone\n        phase = 2 * np.pi * self.fc * t\n        out[:] = self.amplitude\
+      \ * np.exp(1j * phase).astype(np.complex64)\n\n        self.t_sample += N\n\
+      \        return len(out)\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Single Tone Generator', 'blk', [], [], [('0', 'complex', 1)], '',
+      [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 360.0]
+    rotation: 0
+    state: disabled
+- name: epy_block_1
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nEmbedded Python Blocks:\n\nEach time this file is saved,\
+      \ GRC will instantiate the first class it finds\nto get ports and parameters\
+      \ of your block. The arguments to __init__  will\nbe the parameters. All of\
+      \ them are required to have default values!\n\"\"\"\n\nimport numpy as np\n\
+      from gnuradio import gr\n\n\nclass blk(gr.sync_block):  # other base classes\
+      \ are basic_block, decim_block, interp_block\n    \"\"\"Embedded Python Block\
+      \ example - a simple multiply const\"\"\"\n\n    def __init__(self):  # only\
+      \ default arguments here\n        \"\"\"arguments to this function show up as\
+      \ parameters in GRC\"\"\"\n        gr.sync_block.__init__(\n            self,\n\
+      \            name='Complex Gold Code Generator',   # will show up in GRC\n \
+      \           in_sig=[],\n            out_sig=[np.complex64]\n        )\n    \
+      \    # PRN sequence length (2^10 - 1)\n        self.length = 1023  \n      \
+      \  \n        # Shifts registers\n        self.reg1 = [1] * 10    # Common to\
+      \ both real and imag\n        self.reg2 = [1] * 10    # Real\n        self.reg3\
+      \ = [1] * 10    # Imag\n\n        # Tap settings (Feedback points for registers,\
+      \ comparable to PRN satellite codes)\n        self.taps1 = [3, 10]         \
+      \       \n        self.taps2 = [2, 3, 6, 8, 9, 10]    \n        self.taps3 =\
+      \ [1, 4, 7, 8, 10]       \n\n        # Next output\n        self.idx = 0  \n\
+      \n        # Pre-computations of the PRN sequence\n        self.real_code = self.generate_gold_code(self.reg1.copy(),\
+      \ self.reg2.copy(), self.taps1, self.taps2)    \n        self.imag_code = self.generate_gold_code(self.reg1.copy(),\
+      \ self.reg3.copy(), self.taps1, self.taps3)     \n    \n    def feedback(self,\
+      \ reg, taps):  # Creates feedback bit for LFSR (Linear Feedback Shift Register)\n\
+      \n        # XOR bits from register, based on tap positions\n        xor = 0\
+      \ \n        for t in taps: \n            xor ^= reg[-t]\n        return xor\
+      \ \n    \n    def generate_gold_code(self, reg1, reg2, taps1, taps2): \n   \
+      \     code = []\n\n        # Looping the PRN sequence (1023 samples)\n     \
+      \   for _ in range(self.length): \n\n            # XOR the last bits\n     \
+      \       out1 = reg1[-1]\n            out2 = reg2[-1] \n            gold_bit\
+      \ = out1 ^ out2  \n\n            # Outputting bipolars (1 or -1)\n         \
+      \   code.append(1.0 if gold_bit == 1 else -1.0) \n\n            # Shifting with\
+      \ feedback to aquire next state\n            fb1 = self.feedback(reg1, taps1)\n\
+      \            fb2 = self.feedback(reg2, taps2)\n            reg1 = [fb1] + reg1[:-1]\n\
+      \            reg2 = [fb2] + reg2[:-1]\n\n        return np.array(code, dtype\
+      \ = np.float32)\n\n    def work(self, input_items, output_items):\n        \"\
+      \"\"example: multiply with constant\"\"\"\n        out = output_items[0] \n\n\
+      \        for i in range(len(out)): \n            real = self.real_code[self.idx]\
+      \     # Gold code 1\n            imag = self.imag_code[self.idx]     # Gold\
+      \ code 2\n            out[i] = complex(real, imag)\n            self.idx = (self.idx\
+      \ + 1) % self.length\n        return len(out)\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Complex Gold Code Generator', 'blk', [], [], [('0', 'complex', 1)],
+      'Embedded Python Block example - a simple multiply const', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 416.0]
+    rotation: 0
+    state: bypassed
+- name: epy_block_2
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\
+      \  # Baseband Chirp Generator\n\n    def __init__(self):\n        gr.sync_block.__init__(\n\
+      \            self,\n            name='Baseband Chirp Generator',\n         \
+      \   in_sig=[],\n            out_sig=[np.complex64]\n        )\n\n        # Chirp\
+      \ parameters\n        self.fs = 10e6              # Sample rate (Hz)\n     \
+      \   self.f_start = -5e6         # Start frequency (Hz)\n        self.f_end =\
+      \ 5e6            # End frequency (Hz)\n        self.T = 1e-3               #\
+      \ Sweep duration (1 ms)\n        \n        # Derived parameters\n        self.k\
+      \ = (self.f_end - self.f_start) / self.T  # Sweep rate (Hz/s)\n        self.phase_acc\
+      \ = 0\n        self.t_sample = 0\n\n    def work(self, input_items, output_items):\n\
+      \        out = output_items[0]\n        N = len(out)\n        t = (np.arange(N)\
+      \ + self.t_sample) / self.fs\n\n        # Phase of linear chirp\n        phase\
+      \ = 2 * np.pi * (self.f_start * t + 0.5 * self.k * t**2)\n        out[:] = np.exp(1j\
+      \ * phase).astype(np.complex64)\n\n        self.t_sample += N\n        return\
+      \ len(out)\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Baseband Chirp Generator', 'blk', [], [], [('0', 'complex', 1)],
+      '', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 376.0]
+    rotation: 0
+    state: bypassed
+- name: qtgui_freq_sink_x_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: freq
+    fftsize: '4096'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: ''
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '""'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-140'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [416, 284.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'True'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: ''
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '""'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [416, 364.0]
+    rotation: 0
+    state: enabled
+- name: soapy_hackrf_sink_0_0
+  id: soapy_hackrf_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: 'False'
+    bandwidth: samp_rate
+    center_freq: freq
+    comment: ''
+    dev_args: ''
+    samp_rate: samp_rate
+    type: fc32
+    vga: gain_VGA
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [416, 208.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [analog_sig_source_x_0_0, '0', qtgui_freq_sink_x_0, '0']
+- [analog_sig_source_x_0_0, '0', qtgui_time_sink_x_0, '0']
+- [analog_sig_source_x_0_0, '0', soapy_hackrf_sink_0_0, '0']
+- [epy_block_0, '0', qtgui_freq_sink_x_0, '0']
+- [epy_block_0, '0', qtgui_time_sink_x_0, '0']
+- [epy_block_0, '0', soapy_hackrf_sink_0_0, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
